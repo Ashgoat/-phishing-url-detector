@@ -1,38 +1,48 @@
 import streamlit as st
-from detector import analyser_url
+from detector import analyser_url_details
 
-# Configuration de la page
 st.set_page_config(
     page_title="Phishing URL Detector",
-    page_icon="🛡️"
+    page_icon="🛡️",
+    layout="centered",
 )
 
-# Titre
 st.title("🛡️ Phishing URL Detector")
+st.caption("Educational URL-risk analysis using transparent heuristic rules.")
 
-# Présentation
-st.write("Bienvenue dans notre détecteur de liens frauduleux.")
+st.info(
+    "This prototype highlights suspicious URL characteristics. "
+    "It does not verify website ownership, reputation, page content or certificates, "
+    "and cannot guarantee that a URL is safe."
+)
 
-# Zone de saisie
-url = st.text_input("Entrez une URL à analyser :")
+url = st.text_input("URL to analyse", placeholder="https://example.com")
 
-# Bouton d'analyse
-if st.button("Analyser"):
-
-    if url.strip():
-
-        score, niveau = analyser_url(url)
-
-        st.write("Score de suspicion :", score)
-
-        if niveau == "FAIBLE":
-            st.success("Risque FAIBLE")
-
-        elif niveau == "MOYEN":
-            st.warning("Risque MOYEN")
-
-        else:
-            st.error("Risque ÉLEVÉ")
-
+if st.button("Analyse URL", type="primary"):
+    try:
+        result = analyser_url_details(url)
+    except ValueError as error:
+        st.error(str(error))
     else:
-        st.warning("Veuillez entrer une URL.")
+        left, right = st.columns(2)
+        left.metric("Suspicion score", result["score"])
+        right.metric("Estimated risk", result["niveau"])
+
+        if result["niveau"] == "ÉLEVÉ":
+            st.error("High heuristic risk")
+        elif result["niveau"] == "MOYEN":
+            st.warning("Medium heuristic risk")
+        else:
+            st.success("Low heuristic risk")
+
+        st.subheader("Indicators")
+        if result["indicators"]:
+            for indicator in result["indicators"]:
+                st.write(f"- {indicator}")
+        else:
+            st.write("No indicators were triggered by the current rules.")
+
+        st.caption(
+            "A low score is not proof that a website is legitimate. "
+            "Do not enter credentials on a site solely because this tool reports low risk."
+        )
