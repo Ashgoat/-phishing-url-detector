@@ -8,7 +8,7 @@ A small Python and Streamlit project that analyses URL characteristics and assig
 
 - Validate that an input is a complete HTTP or HTTPS URL.
 - Flag non-encrypted HTTP URLs.
-- Check for sensitive keywords such as `login`, `verify`, `account` and `password`.
+- Check for sensitive keywords such as `login`, `verify`, `account`, `password` and `secure`.
 - Flag unusually long URLs.
 - Detect IP addresses used as hosts.
 - Flag hostnames with many subdomains.
@@ -30,7 +30,7 @@ A small Python and Streamlit project that analyses URL characteristics and assig
 
 ```bash
 git clone https://github.com/Ashgoat/-phishing-url-detector.git
-cd -- -phishing-url-detector
+cd "./-phishing-url-detector"
 ```
 
 ### 2. Create and activate a virtual environment
