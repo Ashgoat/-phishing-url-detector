@@ -1,85 +1,101 @@
-# Phishing URL Detector 
+# Phishing URL Detector
 
-## Présentation
+A small Python and Streamlit project that analyses URL characteristics and assigns an explainable heuristic risk score.
 
-Phishing URL Detector est un projet développé en Python dont l'objectif est d'analyser des URL afin de détecter des caractéristiques potentiellement suspectes et d'évaluer leur niveau de risque.
+> **Educational scope:** this is a rule-based learning project, not a commercial phishing intelligence service. It does not browse the website, query threat-intelligence feeds, inspect page content or guarantee that a URL is safe.
 
-Le projet utilise un système de détection basé sur plusieurs règles et attribue un score de suspicion à chaque URL analysée.
+## Features
 
-## Fonctionnalités
+- Validate that an input is a complete HTTP or HTTPS URL.
+- Flag non-encrypted HTTP URLs.
+- Check for sensitive keywords such as `login`, `verify`, `account`, `password` and `secure`.
+- Flag unusually long URLs.
+- Detect IP addresses used as hosts.
+- Flag hostnames with many subdomains.
+- Detect an `@` character in the authority component.
+- Display the score, risk band and triggered indicators in Streamlit.
+- Unit tests for key detection rules and input validation.
 
-- Analyse des URL.
-- Détection du protocole HTTP.
-- Recherche de mots suspects (login, verify, account, password, secure).
-- Détection des URL longues.
-- Détection des adresses IP.
-- Détection des sous-domaines nombreux.
-- Détection du caractère `@`.
-- Calcul d'un score de suspicion.
-- Classification du risque : FAIBLE, MOYEN ou ÉLEVÉ.
-- Interface graphique avec Streamlit.
+## Technologies
 
-## Technologies utilisées
-
-- Python
+- Python 3
 - Streamlit
-- urllib.parse
-- ipaddress
+- `urllib.parse`
+- `ipaddress`
+- `unittest`
 
-## Installation
+## Getting started
 
-1. Cloner le projet :
+### 1. Clone the repository
 
-   ```bash
-   git clone URL_DU_DEPOT
-   ```
+```bash
+git clone https://github.com/Ashgoat/-phishing-url-detector.git
+cd "./-phishing-url-detector"
+```
 
-2. Accéder au dossier :
+### 2. Create and activate a virtual environment
 
-   ```bash
-   cd phishing-url-detector
-   ```
+**Windows (PowerShell):**
 
-3. Créer un environnement virtuel :
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-   ```bash
-   python -m venv venv
-   ```
+**Linux / macOS:**
 
-4. Activer l'environnement virtuel sous Windows :
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-   ```powershell
-   .\venv\Scripts\Activate.ps1
-   ```
+### 3. Install dependencies
 
-5. Installer Streamlit :
+```bash
+python -m pip install -r requirements.txt
+```
 
-   ```bash
-   pip install streamlit
-   ```
-
-## Lancement du projet
-
-Exécuter la commande suivante :
+### 4. Launch the application
 
 ```bash
 streamlit run app.py
 ```
 
-L'application sera accessible depuis le navigateur.
+### 5. Run the tests
 
-## Fonctionnement
+```bash
+python -m unittest discover -v
+```
 
-Le détecteur attribue des points selon les caractéristiques suspectes présentes dans une URL.
+## Scoring
 
-Le niveau de risque est déterminé selon le score obtenu :
+The current prototype adds one point for each triggered rule, with an additional point for each matched sensitive keyword.
 
-- 0 à 1 point : FAIBLE
-- 2 à 3 points : MOYEN
-- 4 points ou plus : ÉLEVÉ
+| Score | Heuristic category |
+|---:|---|
+| 0–1 | FAIBLE |
+| 2–3 | MOYEN |
+| 4 or more | ÉLEVÉ |
 
-## Limites
+The score is an educational indicator, not a probability that a URL is malicious. Legitimate sites can trigger rules (false positives), and malicious URLs can evade them (false negatives).
 
-Ce détecteur repose sur des règles simples. Il ne garantit pas la détection de tous les sites de phishing et peut produire des faux positifs ou des faux négatifs.
+## Project structure
 
-Il s'agit d'un outil pédagogique de sensibilisation à la cybersécurité.
+| File | Purpose |
+|---|---|
+| `app.py` | Streamlit user interface |
+| `detector.py` | URL validation, heuristic scoring and indicators |
+| `main.py` | Small command-line example |
+| `test_detector.py` | Automated unit tests |
+| `requirements.txt` | Application dependencies |
+
+## Limitations and possible improvements
+
+- No domain reputation or threat-intelligence lookups.
+- No DNS, certificate, redirect-chain or webpage-content analysis.
+- Heuristic rules can produce false positives and false negatives.
+- Future work could add safe threat-intelligence integrations, more test cases and a configurable scoring policy.
+
+## Disclaimer
+
+Use this project for learning and demonstration only. A low-risk result must never be treated as proof that a website is legitimate.
