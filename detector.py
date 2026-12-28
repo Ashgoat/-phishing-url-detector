@@ -2,61 +2,68 @@ import ipaddress
 from urllib.parse import urlparse
 
 
-def analyser_url(url):
+SUSPICIOUS_KEYWORDS = ("login", "verify", "account", "password", "secure")
+
+
+def analyser_url_details(url: str) -> dict:
+    """Analyse a URL with simple, explainable phishing heuristics.
+
+    This educational heuristic does not determine whether a website is safe.
+    """
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError("Veuillez saisir une URL.")
+
+    url = url.strip()
+    parsed = urlparse(url)
+
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("URL invalide : utilisez une adresse complète en http:// ou https://.")
 
     score = 0
-    resultat = urlparse(url)
+    indicators = []
 
-    print("Analyse de l'URL :", url)
-
-    # Règle 1 : vérifier le protocole
-    if resultat.scheme == "http":
-        print("Attention : connexion non sécurisée")
+    if parsed.scheme.lower() == "http":
         score += 1
+        indicators.append("Le site utilise HTTP (connexion non chiffrée).")
 
-    # Règle 2 : rechercher les mots suspects
-    mots_suspects = ["login", "verify", "account", "password", "secure"]
+    searchable = f"{parsed.hostname}{parsed.path}{parsed.query}".lower()
+    matched_keywords = [word for word in SUSPICIOUS_KEYWORDS if word in searchable]
+    if matched_keywords:
+        score += len(matched_keywords)
+        indicators.append("Mots-clés sensibles présents : " + ", ".join(matched_keywords))
 
-    for mot in mots_suspects:
-        if mot in url.lower():
-            print("Mot suspect détecté :", mot)
-            score += 1
-
-    # Règle 3 : vérifier la longueur de l'URL
     if len(url) > 75:
-        print("Attention : URL très longue")
         score += 1
+        indicators.append("URL particulièrement longue (plus de 75 caractères).")
 
-    # Règle 4 : détecter une adresse IP
     try:
-        if resultat.hostname:
-            ipaddress.ip_address(resultat.hostname)
-            print("Attention : adresse IP détectée")
-            score += 1
-
+        ipaddress.ip_address(parsed.hostname)
     except ValueError:
         pass
-
-    # Règle 5 : détecter les sous-domaines nombreux
-    if resultat.hostname and resultat.hostname.count(".") >= 4:
-        print("Attention : nombreux sous-domaines détectés")
+    else:
         score += 1
+        indicators.append("L'hôte est une adresse IP plutôt qu'un nom de domaine.")
 
-    # Règle 6 : détecter le caractère @
-    if "@" in url:
-        print("Attention : caractère @ détecté")
+    hostname = parsed.hostname.rstrip(".")
+    if hostname.count(".") >= 4:
         score += 1
+        indicators.append("Le nom d'hôte contient de nombreux sous-domaines.")
 
-    # Déterminer le niveau de risque
+    if "@" in parsed.netloc:
+        score += 1
+        indicators.append("La partie autorité de l'URL contient le caractère @.")
+
     if score >= 4:
         niveau = "ÉLEVÉ"
-
     elif score >= 2:
         niveau = "MOYEN"
-
     else:
         niveau = "FAIBLE"
 
-    print("Score de suspicion :", score)
+    return {"score": score, "niveau": niveau, "indicators": indicators}
 
-    return score, niveau
+
+def analyser_url(url: str) -> tuple[int, str]:
+    """Compatibility wrapper used by the command-line demo."""
+    result = analyser_url_details(url)
+    return result["score"], result["niveau"]
