@@ -14,10 +14,18 @@ def analyser_url_details(url: str) -> dict:
         raise ValueError("Veuillez saisir une URL.")
 
     url = url.strip()
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+        hostname = parsed.hostname
+        # Accessing .port also validates that a supplied port is numeric and in range.
+        _ = parsed.port
+    except ValueError as error:
+        raise ValueError("URL invalide.") from error
 
-    if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+    if parsed.scheme.lower() not in {"http", "https"} or not hostname:
         raise ValueError("URL invalide : utilisez une adresse complète en http:// ou https://.")
+    if any(character.isspace() for character in hostname):
+        raise ValueError("URL invalide : le nom d'hôte contient un espace.")
 
     score = 0
     indicators = []
@@ -26,7 +34,7 @@ def analyser_url_details(url: str) -> dict:
         score += 1
         indicators.append("Le site utilise HTTP (connexion non chiffrée).")
 
-    searchable = f"{parsed.hostname}{parsed.path}{parsed.query}".lower()
+    searchable = f"{hostname}{parsed.path}{parsed.query}".lower()
     matched_keywords = [word for word in SUSPICIOUS_KEYWORDS if word in searchable]
     if matched_keywords:
         score += len(matched_keywords)
@@ -37,15 +45,15 @@ def analyser_url_details(url: str) -> dict:
         indicators.append("URL particulièrement longue (plus de 75 caractères).")
 
     try:
-        ipaddress.ip_address(parsed.hostname)
+        ipaddress.ip_address(hostname)
     except ValueError:
         pass
     else:
         score += 1
         indicators.append("L'hôte est une adresse IP plutôt qu'un nom de domaine.")
 
-    hostname = parsed.hostname.rstrip(".")
-    if hostname.count(".") >= 4:
+    normalized_hostname = hostname.rstrip(".")
+    if normalized_hostname.count(".") >= 4:
         score += 1
         indicators.append("Le nom d'hôte contient de nombreux sous-domaines.")
 
